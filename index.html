@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>car 2 Racing</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Arial,sans-serif;touch-action:none}
+  #game{display:block;width:100%;height:100%}
+  #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #000}
+  .top{display:flex;justify-content:space-between;padding:14px 16px;font-weight:800;font-size:clamp(15px,3vw,22px)}
+  .pill{background:#07131dcc;border:1px solid #ffffff44;border-radius:14px;padding:9px 13px}
+  #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#07131d99,#07131ddd);color:white;text-align:center;padding:22px}
+  .panel{max-width:440px;background:#0c1b2aee;border:1px solid #ffffff33;border-radius:22px;padding:26px;box-shadow:0 18px 60px #0008}
+  h1{font-size:clamp(32px,8vw,54px);margin:0 0 8px;color:#ffd43b;letter-spacing:1px}
+  p{line-height:1.5;color:#d9e4ef}
+  button{border:0;border-radius:14px;background:#ffd43b;color:#17212b;font-weight:900;font-size:18px;padding:14px 24px;cursor:pointer}
+  #controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
+  .ctrl{pointer-events:auto;width:72px;height:64px;border-radius:18px;background:#07131dcc;border:1px solid #ffffff66;color:white;font-size:28px;font-weight:bold;touch-action:none}
+  .hint{font-size:13px;color:#a9bacb}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="top"><div class="pill">🏁 car 2 Racing</div><div class="pill">Score: <span id="score">0</span></div><div class="pill">Speed: <span id="speed">0</span></div></div></div>
+<div id="controls"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
+<div id="overlay"><div class="panel"><h1>car 2 Racing</h1><p>Race through the highway, dodge traffic and score as many points as you can!</p><p class="hint">Desktop: ← → or A / D &nbsp; • &nbsp; Mobile: drag your finger left/right or use arrows</p><button id="start">START RACE</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x87ceeb);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,35,145);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);
+camera.position.set(0,6.5,11);
+camera.lookAt(0,0,-12);
+scene.add(new THREE.HemisphereLight(0xffffff,0x53634b,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-7,14,8);sun.castShadow=true;scene.add(sun);
+
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const roadMat=mat(0x30343b),lineMat=mat(0xffffff),grassMat=mat(0x368447),darkMat=mat(0x171a20);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(13,190),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,-.03,-72);road.receiveShadow=true;scene.add(road);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,220),grassMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-75);ground.receiveShadow=true;scene.add(ground);
+// road shoulder edges
+for(const x of [-6.8,6.8]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.25,.08,190),mat(0xf5f5f5));edge.position.set(x,.02,-72);scene.add(edge)}
+// dashed lane markers
+const dashes=[];
+for(let z=8;z>-160;z-=9){for(const x of [-2.15,2.15]){const m=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,4.2),lineMat);m.position.set(x,.015,z);scene.add(m);dashes.push(m)}}
+function makeCar(color){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.65,.48,3.0),mat(color,.35));body.position.y=.68;body.castShadow=true;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.25,.62,1.45),mat(0x9bd5f0,.25));cabin.position.set(0,1.17,-.18);cabin.castShadow=true;g.add(cabin);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.48,.18,.7),mat(color,.35));hood.position.set(0,.94,-1.05);g.add(hood);
+ for(const x of [-.87,.87])for(const z of [-.95,.95]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,16),darkMat);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);w.castShadow=true;g.add(w)}
+ const lamps=mat(0xfff2b0,.3);for(const x of [-.52,.52]){const l=new THREE.Mesh(new THREE.BoxGeometry(.28,.13,.08),lamps);l.position.set(x,.76,-1.52);g.add(l)}
+ return g;
+}
+const player=makeCar(0xe63946);player.position.set(0,0,4);scene.add(player);
+const traffic=[];const colors=[0x2563eb,0xffb703,0x8338ec,0x06d6a0,0xf77f00];
+function spawnTraffic(z=-95){
+ const lane=[-4.2,0,4.2][Math.floor(Math.random()*3)];
+ const c=makeCar(colors[Math.floor(Math.random()*colors.length)]);
+ c.scale.setScalar(.92);c.position.set(lane,0,z);scene.add(c);traffic.push(c);
+}
+for(let i=0;i<5;i++)spawnTraffic(-25-i*24);
+let running=false,score=0,speed=0,steer=0,last=0,spawnTimer=0;
+const scoreEl=document.querySelector('#score'),speedEl=document.querySelector('#speed'),overlay=document.querySelector('#overlay');
+const keys={left:false,right:false};
+let dragSteering=false, touchTargetX=0;
+function setKey(k,v){keys[k]=v}
+addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',true);if(['ArrowRight','d','D'].includes(e.key))setKey('right',true)});
+addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))setKey('left',false);if(['ArrowRight','d','D'].includes(e.key))setKey('right',false)});
+function bindButton(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();setKey(key,true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>setKey(key,false)))}
+bindButton('left','left');bindButton('right','right');
+
+// Touch steering: drag your finger left or right anywhere on the game screen.
+canvas.addEventListener('pointerdown', e=>{
+ if(!running) return;
+ dragSteering=true;
+ touchTargetX=THREE.MathUtils.clamp(((e.clientX/innerWidth)-.5)*11,-5.05,5.05);
+ canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e=>{
+ if(!running || !dragSteering) return;
+ touchTargetX=THREE.MathUtils.clamp(((e.clientX/innerWidth)-.5)*11,-5.05,5.05);
+});
+function stopDrag(){dragSteering=false}
+canvas.addEventListener('pointerup',stopDrag);
+canvas.addEventListener('pointercancel',stopDrag);
+
+function reset(){traffic.forEach(c=>scene.remove(c));traffic.length=0;for(let i=0;i<5;i++)spawnTraffic(-28-i*25);player.position.x=0;touchTargetX=0;score=0;speed=0;scoreEl.textContent='0';running=true;overlay.style.display='none';last=performance.now();requestAnimationFrame(loop)}
+document.querySelector('#start').onclick=reset;
+function endGame(){running=false;overlay.style.display='flex';overlay.querySelector('h1').textContent='RACE OVER!';overlay.querySelector('p').innerHTML=`Your score: <b>${Math.floor(score)}</b><br>Try again and beat your best!`;document.querySelector('#start').textContent='RACE AGAIN'}
+function loop(now){
+ if(!running)return;
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ speed=Math.min(34,speed+dt*3.8);
+ const dir=(keys.right?1:0)-(keys.left?1:0);
+ if(dragSteering){
+  player.position.x=THREE.MathUtils.lerp(player.position.x,touchTargetX,.22);
+ }else{
+  player.position.x=THREE.MathUtils.clamp(player.position.x+dir*dt*8,-5.05,5.05);
+ }
+ const steerVisual=dragSteering?THREE.MathUtils.clamp((touchTargetX-player.position.x)*-.12,-.10,.10):dir*.10;
+ player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,steerVisual,.12);
+ const move=speed*dt;
+ dashes.forEach(d=>{d.position.z+=move;if(d.position.z>12)d.position.z-=171});
+ spawnTimer+=dt;if(spawnTimer>1.15){spawnTraffic(-115);spawnTimer=0}
+ for(let i=traffic.length-1;i>=0;i--){
+  const c=traffic[i];c.position.z+=move*.82;
+  if(c.position.z>13){scene.remove(c);traffic.splice(i,1);score+=10;continue}
+  if(Math.abs(c.position.z-player.position.z)<2.15&&Math.abs(c.position.x-player.position.x)<1.35){endGame();return}
+ }
+ score+=dt*2;scoreEl.textContent=Math.floor(score);speedEl.textContent=Math.floor(speed*5)+' km/h';
+ camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.22,.04);camera.lookAt(player.position.x*.12,0,-12);
+ renderer.render(scene,camera);requestAnimationFrame(loop);
+}
+function idle(){renderer.render(scene,camera);requestAnimationFrame(idle)}idle();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
