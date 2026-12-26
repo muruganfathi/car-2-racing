@@ -1,0 +1,35 @@
+{
+  "id": "/car-2-racing/",
+  "name": "Car 2 Racing",
+  "short_name": "Car 2 Racing",
+  "description": "A 3D car racing game. Dodge traffic, collect gold coins and beat your score.",
+  "start_url": "/car-2-racing/",
+  "scope": "/car-2-racing/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "/car-2-racing/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/car-2-racing/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/car-2-racing/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
