@@ -1,67 +1,756 @@
+
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071321"><title>Car2 Racing</title>
-  <link rel="manifest" href="manifest.json">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071321">
+<title>Car2 Racing</title>
+<link rel="manifest" href="manifest.json">
+
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071321;font-family:Arial,sans-serif;touch-action:none}
+*{box-sizing:border-box}
+html,body{
+margin:0;width:100%;height:100%;overflow:hidden;
+background:#071321;font-family:Arial,sans-serif;touch-action:none
+}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;top:12px;left:10px;right:10px;z-index:4;display:none;justify-content:space-between;gap:6px;pointer-events:none}
-.stat{background:#071321dd;color:white;border:1px solid #ffffff55;border-radius:10px;padding:8px;font-size:12px;font-weight:bold}
-#sound{position:fixed;right:12px;top:62px;z-index:6;display:none;padding:9px;background:#071321dd;color:white;border:1px solid #ffffff55;border-radius:10px}
-#overlay{position:fixed;inset:0;z-index:10;background:#101820 url('opening.png') center center/100% 100% no-repeat}
-#play{position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);width:min(78vw,360px);height:12vh;min-height:58px;border:0;border-radius:18px;background:transparent;opacity:.02;z-index:12;touch-action:manipulation}
-#controls{position:fixed;bottom:22px;left:0;right:0;z-index:5;display:none;justify-content:space-between;padding:0 22px;pointer-events:none}
-.ctrl{width:76px;height:76px;border-radius:50%;border:2px solid white;background:#071321bb;color:white;font-size:30px;pointer-events:auto;touch-action:none}
-#hint{position:fixed;bottom:108px;left:0;right:0;text-align:center;color:white;text-shadow:0 2px 5px black;font-size:12px;z-index:5;display:none;pointer-events:none}
-#gameover{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:22px;background:#000b}
-.card{width:min(92vw,420px);padding:30px 22px;text-align:center;border-radius:24px;border:2px solid #ffffff55;background:linear-gradient(160deg,#102b47,#071321);color:white;box-shadow:0 18px 60px #000b}
-.card h1{margin:0 0 12px;color:#ff5353;font-size:clamp(34px,9vw,54px)}
+#hud{
+position:fixed;top:12px;left:10px;right:10px;z-index:4;
+display:none;justify-content:space-between;gap:6px;pointer-events:none
+}
+.stat{
+background:#071321dd;color:white;border:1px solid #ffffff55;
+border-radius:10px;padding:8px;font-size:12px;font-weight:bold
+}
+#sound{
+position:fixed;right:12px;top:62px;z-index:6;
+display:none;padding:9px;background:#071321dd;color:white;
+border:1px solid #ffffff55;border-radius:10px
+}
+#overlay{
+position:fixed;inset:0;z-index:10;
+background:#101820 url('opening.png') center center/100% 100% no-repeat
+}
+#play{
+position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);
+width:min(78vw,360px);height:12vh;min-height:58px;
+border:0;border-radius:18px;background:transparent;opacity:.02;
+z-index:12;touch-action:manipulation
+}
+#controls{
+position:fixed;bottom:22px;left:0;right:0;z-index:5;
+display:none;justify-content:space-between;padding:0 22px;
+pointer-events:none
+}
+.ctrl{
+width:76px;height:76px;border-radius:50%;
+border:2px solid white;background:#071321bb;color:white;
+font-size:30px;pointer-events:auto;touch-action:none
+}
+#hint{
+position:fixed;bottom:108px;left:0;right:0;
+text-align:center;color:white;text-shadow:0 2px 5px black;
+font-size:12px;z-index:5;display:none;pointer-events:none
+}
+#gameover{
+position:fixed;inset:0;z-index:20;display:none;
+align-items:center;justify-content:center;padding:22px;background:#000b
+}
+.card{
+width:min(92vw,420px);padding:30px 22px;text-align:center;
+border-radius:24px;border:2px solid #ffffff55;
+background:linear-gradient(160deg,#102b47,#071321);
+color:white;box-shadow:0 18px 60px #000b
+}
+.card h1{
+margin:0 0 12px;color:#ff5353;
+font-size:clamp(34px,9vw,54px)
+}
 #finalscore{font-size:19px;margin:12px 0 22px}
-#again{border:0;border-radius:14px;background:linear-gradient(90deg,#18d66b,#00a84f);color:#052515;font-size:19px;font-weight:900;padding:16px 28px;min-width:190px}
-</style></head><body>
+#again{
+border:0;border-radius:14px;
+background:linear-gradient(90deg,#18d66b,#00a84f);
+color:#052515;font-size:19px;font-weight:900;
+padding:16px 28px;min-width:190px
+}
+</style>
+</head>
+
+<body>
+
 <canvas id="game"></canvas>
-<div id="hud"><div class="stat">SCORE: <span id="score">0</span></div><div class="stat">COINS: <span id="coins">0</span></div><div class="stat">SPEED: <span id="speed">0</span></div></div>
+
+<div id="hud">
+<div class="stat">SCORE: <span id="score">0</span></div>
+<div class="stat">COINS: <span id="coins">0</span></div>
+<div class="stat">SPEED: <span id="speed">0</span></div>
+</div>
+
 <button id="sound">🔊 SOUND</button>
-<div id="overlay"><button id="play" aria-label="Play game"></button></div>
+
+<div id="overlay">
+<button id="play" aria-label="Play game"></button>
+</div>
+
 <div id="hint">Use left / right buttons or drag to steer</div>
-<div id="controls"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
-<div id="gameover"><div class="card"><h1>GAME OVER</h1><div id="finalscore">Score: 0 · Coins: 0</div><button id="again">RACE AGAIN</button></div></div>
+
+<div id="controls">
+<button class="ctrl" id="left">◀</button>
+<button class="ctrl" id="right">▶</button>
+</div>
+
+<div id="gameover">
+<div class="card">
+<h1>GAME OVER</h1>
+<div id="finalscore">Score: 0 · Coins: 0</div>
+<button id="again">RACE AGAIN</button>
+</div>
+</div>
+
 <script type="module">
+
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const canvas=document.querySelector('#game'),scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,38,150);
+
+const canvas=document.querySelector('#game');
+const scene=new THREE.Scene();
+
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,38,150);
+
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,220);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+
 scene.add(new THREE.HemisphereLight(0xffffff,0x536477,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-8,18,8);sun.castShadow=true;scene.add(sun);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220),new THREE.MeshStandardMaterial({color:0x30343b}));road.rotation.x=-Math.PI/2;road.position.set(0,-.06,-85);scene.add(road);
-const grass=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x31834b}));grass.rotation.x=-Math.PI/2;grass.position.set(0,-.12,-85);scene.add(grass);
-const marks=[];for(let z=12;z>-200;z-=10)for(const x of [-2.15,2.15]){const m=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,4.2),new THREE.MeshStandardMaterial({color:0xffffff}));m.position.set(x,.015,z);scene.add(m);marks.push(m)}
-for(const x of [-6.35,6.35]){const e=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,220),new THREE.MeshStandardMaterial({color:0xf4d34e}));e.position.set(x,.02,-85);scene.add(e)}
-function makeCar(color=0xe52525){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(1.55,.48,2.7),new THREE.MeshStandardMaterial({color,metalness:.2,roughness:.4}));body.position.y=.62;body.castShadow=true;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.12,.55,1.25),new THREE.MeshStandardMaterial({color:0x172c40,metalness:.2}));cabin.position.set(0,1.08,-.15);g.add(cabin);for(const x of [-.82,.82])for(const z of [-.85,.85]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.22,16),new THREE.MeshStandardMaterial({color:0x111111}));w.rotation.z=Math.PI/2;w.position.set(x,.35,z);g.add(w)}return g}
-const player=makeCar();player.position.set(0,0,5);scene.add(player);
-const traffic=[],coins3d=[],coinGeo=new THREE.TorusGeometry(.38,.12,10,20),coinMat=new THREE.MeshStandardMaterial({color:0xffd21f,metalness:.7,emissive:0x674500});
-function spawnTraffic(z=-100){const colors=[0x1677e8,0xffa51f,0xeeeeee,0x7b35bd,0x19a76a];const c=makeCar(colors[Math.floor(Math.random()*colors.length)]);c.position.set([-4.1,0,4.1][Math.floor(Math.random()*3)],0,z);scene.add(c);traffic.push(c)}
-function spawnCoin(z=-85){const c=new THREE.Mesh(coinGeo,coinMat);c.position.set([-4.1,0,4.1][Math.floor(Math.random()*3)],1.15,z);scene.add(c);coins3d.push(c)}
-let running=false,score=0,coinCount=0,speed=34,steer=0,last=0,trafficTimer=0,coinTimer=0,soundOn=true,audio=null;
+
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-8,18,8);
+sun.castShadow=true;
+scene.add(sun);
+
+const road=new THREE.Mesh(
+new THREE.PlaneGeometry(13,220),
+new THREE.MeshStandardMaterial({color:0x30343b})
+);
+road.rotation.x=-Math.PI/2;
+road.position.set(0,-.06,-85);
+scene.add(road);
+
+const grass=new THREE.Mesh(
+new THREE.PlaneGeometry(220,220),
+new THREE.MeshStandardMaterial({color:0x31834b})
+);
+grass.rotation.x=-Math.PI/2;
+grass.position.set(0,-.12,-85);
+scene.add(grass);
+
+const marks=[];
+
+for(let z=12;z>-200;z-=10){
+for(const x of [-2.15,2.15]){
+const m=new THREE.Mesh(
+new THREE.BoxGeometry(.13,.035,4.2),
+new THREE.MeshStandardMaterial({color:0xffffff})
+);
+m.position.set(x,.015,z);
+scene.add(m);
+marks.push(m);
+}
+}
+
+for(const x of [-6.35,6.35]){
+const e=new THREE.Mesh(
+new THREE.BoxGeometry(.22,.12,220),
+new THREE.MeshStandardMaterial({color:0xf4d34e})
+);
+e.position.set(x,.02,-85);
+scene.add(e);
+}
+
+function makeCar(color=0xe52525){
+
+const g=new THREE.Group();
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(1.55,.48,2.7),
+new THREE.MeshStandardMaterial({color,metalness:.2,roughness:.4})
+);
+
+body.position.y=.62;
+body.castShadow=true;
+g.add(body);
+
+const cabin=new THREE.Mesh(
+new THREE.BoxGeometry(1.12,.55,1.25),
+new THREE.MeshStandardMaterial({color:0x172c40,metalness:.2})
+);
+
+cabin.position.set(0,1.08,-.15);
+g.add(cabin);
+
+for(const x of [-.82,.82]){
+for(const z of [-.85,.85]){
+const w=new THREE.Mesh(
+new THREE.CylinderGeometry(.32,.32,.22,16),
+new THREE.MeshStandardMaterial({color:0x111111})
+);
+w.rotation.z=Math.PI/2;
+w.position.set(x,.35,z);
+g.add(w);
+}
+}
+
+return g;
+}
+
+const player=makeCar();
+player.position.set(0,0,5);
+scene.add(player);
+
+const traffic=[];
+const coins3d=[];
+
+const coinGeo=new THREE.TorusGeometry(.38,.12,10,20);
+const coinMat=new THREE.MeshStandardMaterial({
+color:0xffd21f,
+metalness:.7,
+emissive:0x674500
+});
+
+function spawnTraffic(z=-100){
+
+const colors=[0x1677e8,0xffa51f,0xeeeeee,0x7b35bd,0x19a76a];
+
+const c=makeCar(colors[Math.floor(Math.random()*colors.length)]);
+
+c.position.set(
+[-4.1,0,4.1][Math.floor(Math.random()*3)],
+0,z
+);
+
+scene.add(c);
+traffic.push(c);
+}
+
+function spawnCoin(z=-85){
+
+const c=new THREE.Mesh(coinGeo,coinMat);
+
+c.position.set(
+[-4.1,0,4.1][Math.floor(Math.random()*3)],
+1.15,z
+);
+
+scene.add(c);
+coins3d.push(c);
+}
+
+// GAME VARIABLES
+
+let running=false;
+let score=0;
+let coinCount=0;
+let speed=34;
+let steer=0;
+let last=0;
+let trafficTimer=0;
+let coinTimer=0;
+let soundOn=true;
+
+let audio=null;
+let engineOsc=null;
+let engineOsc2=null;
+let engineGain=null;
+
 const $=s=>document.querySelector(s);
-function beep(freq=650,duration=.09){if(!soundOn)return;try{audio ||= new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.04;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.stop(audio.currentTime+duration)}catch(e){}}
-function hud(){$('#score').textContent=Math.floor(score);$('#coins').textContent=coinCount;$('#speed').textContent=Math.floor(speed*3.6)}
-function startGame(){if(running)return;score=0;coinCount=0;speed=34;steer=0;trafficTimer=0;coinTimer=0;player.position.x=0;traffic.forEach(x=>scene.remove(x));traffic.length=0;coins3d.forEach(x=>scene.remove(x));coins3d.length=0;for(let i=0;i<6;i++)spawnTraffic(-55-i*27);for(let i=0;i<10;i++)spawnCoin(-28-i*18);$('#overlay').style.display='none';$('#gameover').style.display='none';$('#hud').style.display='flex';$('#controls').style.display='flex';$('#hint').style.display='block';$('#sound').style.display='block';running=true;last=performance.now();beep(760,.12);requestAnimationFrame(loop)}
-function endGame(){if(!running)return;running=false;$('#finalscore').textContent=`Score: ${Math.floor(score)} · Coins: ${coinCount}`;$('#gameover').style.display='flex';$('#controls').style.display='none';$('#hint').style.display='none';beep(150,.3)}
-function loop(now){if(!running)return;const dt=Math.min((now-last)/1000,.04);last=now;score+=dt*speed*.7;speed=Math.min(68,speed+dt*.45);player.position.x=THREE.MathUtils.clamp(player.position.x+steer*dt*10,-4.55,4.55);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-steer*.1,.15);
-for(const m of marks){m.position.z+=speed*dt;if(m.position.z>15)m.position.z-=210}
-trafficTimer+=dt;coinTimer+=dt;if(trafficTimer>1.35){spawnTraffic(-115);trafficTimer=0}if(coinTimer>1.05){spawnCoin(-105);coinTimer=0}
-for(let i=traffic.length-1;i>=0;i--){const c=traffic[i];c.position.z+=speed*dt*.82;if(c.position.z>18){scene.remove(c);traffic.splice(i,1);continue}if(Math.abs(c.position.z-player.position.z)<2.15&&Math.abs(c.position.x-player.position.x)<1.25){endGame();return}}
-for(let i=coins3d.length-1;i>=0;i--){const c=coins3d[i];c.position.z+=speed*dt;c.rotation.z+=dt*3;if(c.position.z>15){scene.remove(c);coins3d.splice(i,1);continue}if(Math.abs(c.position.z-player.position.z)<1.6&&Math.abs(c.position.x-player.position.x)<1.35){coinCount++;scene.remove(c);coins3d.splice(i,1);beep(900,.08)}}
-hud();renderer.render(scene,camera);requestAnimationFrame(loop)}
-$('#play').addEventListener('click',startGame);$('#again').addEventListener('click',startGame);
-$('#sound').addEventListener('click',()=>{soundOn=!soundOn;$('#sound').textContent=soundOn?'🔊 SOUND':'🔇 SOUND'});
-function setSteer(v){steer=v}const left=$('#left'),right=$('#right');
-left.addEventListener('pointerdown',e=>{e.preventDefault();setSteer(-1)});right.addEventListener('pointerdown',e=>{e.preventDefault();setSteer(1)});
-for(const b of [left,right]){b.addEventListener('pointerup',()=>setSteer(0));b.addEventListener('pointercancel',()=>setSteer(0));b.addEventListener('pointerleave',()=>setSteer(0))}
-let drag=null;canvas.addEventListener('pointerdown',e=>{if(running)drag=e.clientX});canvas.addEventListener('pointermove',e=>{if(running&&drag!==null){const dx=e.clientX-drag;setSteer(Math.abs(dx)<3?0:Math.sign(dx));drag=e.clientX}});canvas.addEventListener('pointerup',()=>{drag=null;setSteer(0)});canvas.addEventListener('pointercancel',()=>{drag=null;setSteer(0)});
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-camera.position.set(0,7.5,13);camera.lookAt(0,0,-18);renderer.render(scene,camera);hud();
-</script></body></html>
+
+// AUDIO SYSTEM
+
+function initAudio(){
+
+if(!audio){
+audio=new (window.AudioContext||window.webkitAudioContext)();
+}
+
+if(audio.state==='suspended'){
+audio.resume();
+}
+}
+
+// CONTINUOUS ENGINE SOUND
+
+function startEngine(){
+
+if(!soundOn)return;
+
+initAudio();
+
+if(engineOsc)return;
+
+engineOsc=audio.createOscillator();
+engineOsc2=audio.createOscillator();
+engineGain=audio.createGain();
+
+const filter=audio.createBiquadFilter();
+
+filter.type='lowpass';
+filter.frequency.value=450;
+
+engineOsc.type='sawtooth';
+engineOsc2.type='sine';
+
+engineOsc.frequency.value=65;
+engineOsc2.frequency.value=32;
+
+engineGain.gain.setValueAtTime(0,audio.currentTime);
+engineGain.gain.linearRampToValueAtTime(.035,audio.currentTime+.3);
+
+engineOsc.connect(filter);
+engineOsc2.connect(filter);
+
+filter.connect(engineGain);
+engineGain.connect(audio.destination);
+
+engineOsc.start();
+engineOsc2.start();
+}
+
+// ENGINE SPEED CONTROL
+
+function updateEngine(){
+
+if(!engineOsc||!soundOn)return;
+
+const f=55+speed*1.4;
+
+engineOsc.frequency.setTargetAtTime(
+f,audio.currentTime,.08
+);
+
+engineOsc2.frequency.setTargetAtTime(
+f/2,audio.currentTime,.08
+);
+
+}
+
+// STOP ENGINE
+
+function stopEngine(){
+
+if(!engineOsc)return;
+
+const old1=engineOsc;
+const old2=engineOsc2;
+const gain=engineGain;
+
+engineOsc=null;
+engineOsc2=null;
+engineGain=null;
+
+try{
+
+gain.gain.cancelScheduledValues(audio.currentTime);
+
+gain.gain.setTargetAtTime(
+0,audio.currentTime,.04
+);
+
+old1.stop(audio.currentTime+.2);
+old2.stop(audio.currentTime+.2);
+
+}catch(e){}
+
+}
+
+// SOUND EFFECT
+
+function beep(freq=650,duration=.09){
+
+if(!soundOn)return;
+
+initAudio();
+
+const o=audio.createOscillator();
+const g=audio.createGain();
+
+o.type='sine';
+o.frequency.value=freq;
+
+g.gain.setValueAtTime(.08,audio.currentTime);
+
+g.gain.exponentialRampToValueAtTime(
+.001,audio.currentTime+duration
+);
+
+o.connect(g);
+g.connect(audio.destination);
+
+o.start();
+o.stop(audio.currentTime+duration);
+}
+
+// CRASH SOUND
+
+function crashSound(){
+
+if(!soundOn)return;
+
+initAudio();
+
+const o=audio.createOscillator();
+const g=audio.createGain();
+
+o.type='sawtooth';
+
+o.frequency.setValueAtTime(180,audio.currentTime);
+
+o.frequency.exponentialRampToValueAtTime(
+35,audio.currentTime+.5
+);
+
+g.gain.setValueAtTime(.3,audio.currentTime);
+
+g.gain.exponentialRampToValueAtTime(
+.001,audio.currentTime+.55
+);
+
+o.connect(g);
+g.connect(audio.destination);
+
+o.start();
+o.stop(audio.currentTime+.55);
+}
+
+// GAME OVER SOUND
+
+function gameOverSound(){
+
+if(!soundOn)return;
+
+beep(330,.3);
+
+setTimeout(()=>beep(220,.4),350);
+setTimeout(()=>beep(110,.7),750);
+
+}
+
+// HUD
+
+function hud(){
+
+$('#score').textContent=Math.floor(score);
+$('#coins').textContent=coinCount;
+$('#speed').textContent=Math.floor(speed*3.6);
+
+}
+
+// START GAME
+
+function startGame(){
+
+if(running)return;
+
+// Resume Audio from user interaction
+initAudio();
+
+score=0;
+coinCount=0;
+speed=34;
+steer=0;
+trafficTimer=0;
+coinTimer=0;
+
+player.position.x=0;
+
+traffic.forEach(x=>scene.remove(x));
+traffic.length=0;
+
+coins3d.forEach(x=>scene.remove(x));
+coins3d.length=0;
+
+for(let i=0;i<6;i++){
+spawnTraffic(-55-i*27);
+}
+
+for(let i=0;i<10;i++){
+spawnCoin(-28-i*18);
+}
+
+$('#overlay').style.display='none';
+$('#gameover').style.display='none';
+$('#hud').style.display='flex';
+$('#controls').style.display='flex';
+$('#hint').style.display='block';
+$('#sound').style.display='block';
+
+running=true;
+
+last=performance.now();
+
+startEngine();
+beep(760,.12);
+
+requestAnimationFrame(loop);
+
+}
+
+// GAME OVER
+
+function endGame(){
+
+if(!running)return;
+
+running=false;
+
+stopEngine();
+
+$('#finalscore').textContent=
+`Score: ${Math.floor(score)} · Coins: ${coinCount}`;
+
+$('#gameover').style.display='flex';
+$('#controls').style.display='none';
+$('#hint').style.display='none';
+
+crashSound();
+
+setTimeout(gameOverSound,600);
+
+}
+
+// GAME LOOP
+
+function loop(now){
+
+if(!running)return;
+
+const dt=Math.min((now-last)/1000,.04);
+last=now;
+
+score+=dt*speed*.7;
+
+speed=Math.min(68,speed+dt*.45);
+
+// ENGINE SOUND UPDATE
+
+updateEngine();
+
+player.position.x=THREE.MathUtils.clamp(
+player.position.x+steer*dt*10,
+-4.55,4.55
+);
+
+player.rotation.z=THREE.MathUtils.lerp(
+player.rotation.z,-steer*.1,.15
+);
+
+for(const m of marks){
+
+m.position.z+=speed*dt;
+
+if(m.position.z>15){
+m.position.z-=210;
+}
+
+}
+
+trafficTimer+=dt;
+coinTimer+=dt;
+
+if(trafficTimer>1.35){
+spawnTraffic(-115);
+trafficTimer=0;
+}
+
+if(coinTimer>1.05){
+spawnCoin(-105);
+coinTimer=0;
+}
+
+// TRAFFIC
+
+for(let i=traffic.length-1;i>=0;i--){
+
+const c=traffic[i];
+
+c.position.z+=speed*dt*.82;
+
+if(c.position.z>18){
+
+scene.remove(c);
+traffic.splice(i,1);
+continue;
+
+}
+
+if(
+Math.abs(c.position.z-player.position.z)<2.15 &&
+Math.abs(c.position.x-player.position.x)<1.25
+){
+
+endGame();
+return;
+
+}
+
+}
+
+// COINS
+
+for(let i=coins3d.length-1;i>=0;i--){
+
+const c=coins3d[i];
+
+c.position.z+=speed*dt;
+c.rotation.z+=dt*3;
+
+if(c.position.z>15){
+
+scene.remove(c);
+coins3d.splice(i,1);
+continue;
+
+}
+
+if(
+Math.abs(c.position.z-player.position.z)<1.6 &&
+Math.abs(c.position.x-player.position.x)<1.35
+){
+
+coinCount++;
+
+scene.remove(c);
+coins3d.splice(i,1);
+
+// COIN SOUND
+
+beep(900,.12);
+
+}
+
+}
+
+hud();
+
+renderer.render(scene,camera);
+
+requestAnimationFrame(loop);
+
+}
+
+// BUTTONS
+
+$('#play').addEventListener('click',startGame);
+$('#again').addEventListener('click',startGame);
+
+// SOUND ON / OFF
+
+$('#sound').addEventListener('click',()=>{
+
+soundOn=!soundOn;
+
+if(soundOn){
+
+initAudio();
+
+if(running){
+startEngine();
+}
+
+}else{
+
+stopEngine();
+
+}
+
+$('#sound').textContent=
+soundOn?'🔊 SOUND':'🔇 SOUND';
+
+});
+
+// STEERING
+
+function setSteer(v){
+steer=v;
+}
+
+const left=$('#left');
+const right=$('#right');
+
+left.addEventListener('pointerdown',e=>{
+e.preventDefault();
+setSteer(-1);
+});
+
+right.addEventListener('pointerdown',e=>{
+e.preventDefault();
+setSteer(1);
+});
+
+for(const b of [left,right]){
+
+b.addEventListener('pointerup',()=>setSteer(0));
+b.addEventListener('pointercancel',()=>setSteer(0));
+b.addEventListener('pointerleave',()=>setSteer(0));
+
+}
+
+// TOUCH DRAG
+
+let drag=null;
+
+canvas.addEventListener('pointerdown',e=>{
+
+if(running)drag=e.clientX;
+
+});
+
+canvas.addEventListener('pointermove',e=>{
+
+if(running&&drag!==null){
+
+const dx=e.clientX-drag;
+
+setSteer(Math.abs(dx)<3?0:Math.sign(dx));
+
+drag=e.clientX;
+
+}
+
+});
+
+canvas.addEventListener('pointerup',()=>{
+drag=null;
+setSteer(0);
+});
+
+canvas.addEventListener('pointercancel',()=>{
+drag=null;
+setSteer(0);
+});
+
+// RESIZE
+
+function resize(){
+
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+
+renderer.setSize(innerWidth,innerHeight);
+
+}
+
+addEventListener('resize',resize);
+
+camera.position.set(0,7.5,13);
+camera.lookAt(0,0,-18);
+
+renderer.render(scene,camera);
+hud();
+
+</script>
+</body>
+</html>
